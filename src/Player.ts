@@ -19,7 +19,7 @@ export type Entity = {
 
 export class Player implements Entity {
     //vel: Vector2 - rather than store velocity on player, just request it from the motor
-    motors: Motor;
+    motor: Motor;
 
     collider: RectCollider;
 
@@ -27,23 +27,29 @@ export class Player implements Entity {
     w: number;
     h: number;
     speed: number;
-    maxJump: number;
-    falling: boolean;
-    jumpForce: number;
+    // maxJump: number;
+    // falling: boolean;
+
+    // Jump settings
+    jumpForce: number = -1000;
+    canJump: boolean = true;
+    maxJumps: number = 1; // Default 1. Wall jump and grounded jump use that 1. Double jump will make it 2
+    jumpsUsed: number = 0;
+    finishJumpVelocityThreshold: number = -30;
 
     constructor(config: PlayerConfig) {
         this.pos = new Vector2(config.x, config.y); // Make sure this is before motor
 
-        this.w = 60;
-        this.h = 60;
-        this.speed = 5;
-        this.maxJump = -12;
-        this.falling = false;
-        this.jumpForce = -15;
+        this.w = 63;
+        this.h = 132;
+        this.speed = 300;
+        // this.maxJump = -12;
+        // this.falling = false;
+        // this.jumpForce = -1000;
 
         this.collider = new RectCollider(this.pos.x, this.pos.y, this.w, this.h);
 
-        this.motors = new Motor(this);
+        this.motor = new Motor(this);
     }
     display() {
         noStroke();
@@ -55,29 +61,36 @@ export class Player implements Entity {
     }
     move() {
         const keys = Game.Instance.keys;
-        const vel = this.motors.vel; // request velocity from motor rather than storing on player
+        const vel = this.motor.vel;
 
         if (keys.press('right')) {
-            this.motors.setVelocity(new Vector2(this.speed, vel.y));
+            this.motor.setVelocityX(this.speed);
         }
         else if (keys.press('left')) {
-            this.motors.setVelocity(new Vector2(-this.speed, vel.y));
+            this.motor.setVelocityX(-this.speed);
         }
         else {
-            this.motors.setVelocity(new Vector2(0, vel.y));
+            this.motor.setVelocityX(0);
         }
         
-        // Use click rather than press to avoid repeating jumps
-        if (keys.click('up') && !this.falling/* && vel.y < this.maxJump*/) {
-            console.log("hello")
-            this.motors.setVelocity(new Vector2(0, this.jumpForce));
+        if (keys.press('up') && this.canJump) {
+            this.motor.setVelocityY(this.jumpForce);
         }
-        vel.y = constrain(vel.y, this.maxJump, Infinity);
+
+        // Variable jump height
+        if (keys.release('up')) {
+            if (vel.y < this.finishJumpVelocityThreshold)
+                this.motor.setVelocityY(-vel.y / 3);
+        }
     }
     attack() { }
     update() {
+        // For now, player can jump if grounded and has an available jump.
+        // Eventually might add things like coyote time, jump buffer, etc.
+        this.canJump = this.motor.grounded && this.jumpsUsed < this.maxJumps;
+
         this.move();
-        this.motors.update();
+        this.motor.update();
     }
     run(){
         this.update();

@@ -9,17 +9,22 @@
 //import { MainScreen } from "./MainMenu.js";
 import { background } from "https://cdn.jsdelivr.net/gh/justusscott03/PJSLibrary@1.1.3/colors.js";
 import { Game } from "./Game.js";
+import { Time } from "./Time.js";
 
 (function() {
 
 Game.init({ sceneName: "test" });
 Game.Instance.initAfterCreation();
 
-function draw() {
+function draw(currentTime: number): void {
     //MainScreen();
-    //console.log(mouse.x, mouse.y);
+
     background(0);
+
+    Time.run(currentTime);
+
     Game.Instance.run();
+
     requestAnimationFrame(draw);
 }
 
