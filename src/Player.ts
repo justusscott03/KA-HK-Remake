@@ -31,9 +31,10 @@ export class Player implements Entity {
     // falling: boolean;
 
     // Jump settings
+    isJumping: boolean = false;
     jumpForce: number = -1000;
     canJump: boolean = true;
-    maxJumps: number = 1; // Default 1. Wall jump and grounded jump use that 1. Double jump will make it 2
+    maxJumps: number = 2; // Default 1. Wall jump and grounded jump use that 1. Double jump will make it 2
     jumpsUsed: number = 0;
     finishJumpVelocityThreshold: number = -30;
 
@@ -73,21 +74,27 @@ export class Player implements Entity {
             this.motor.setVelocityX(0);
         }
         
-        if (keys.press('up') && this.canJump) {
+        if (keys.press('up') && this.canJump && !this.isJumping) {
+            this.jumpsUsed++;
             this.motor.setVelocityY(this.jumpForce);
+            this.isJumping = true;
         }
 
         // Variable jump height
         if (keys.release('up')) {
+            this.isJumping = false;
             if (vel.y < this.finishJumpVelocityThreshold)
                 this.motor.setVelocityY(-vel.y / 3);
         }
     }
     attack() { }
     update() {
-        // For now, player can jump if grounded and has an available jump.
-        // Eventually might add things like coyote time, jump buffer, etc.
-        this.canJump = this.motor.grounded && this.jumpsUsed < this.maxJumps;
+        // For now, player can jump if it has an available jump.
+        // Eventually might add things like coyote time, jump buffer, etc
+        this.canJump = this.jumpsUsed < this.maxJumps;
+        if (this.motor.grounded) this.jumpsUsed = 0;
+
+        //console.log(this.canJump);
 
         this.move();
         this.motor.update();

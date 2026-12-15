@@ -30,7 +30,7 @@ export class Game {
         this.sceneName = config.sceneName;
         // Setup colilsion map. Nothing for now, but more as we setup more layers.
         this.collisionMap = new CollisionMap();
-        this.worldColliders.push(new RectCollider(0, 700, 700, 200));
+        this.worldColliders.push(new RectCollider(0, 500, 400, 50));
         // I like the ImageManager idea. Basically, ImageManager will load images from an imageLibrary object, and then
         // have the ability to serve those images to any class. Maybe it should be a singleton as well as WorldManager.
         //this.imageManager = new ImageManager(this);

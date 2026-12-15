@@ -44,7 +44,7 @@ export class Game {
         this.collisionMap = new CollisionMap();
 
         this.worldColliders.push(
-            new RectCollider(0, 700, 700, 200)
+            new RectCollider(0, 500, 400, 50)
         );
         
         // I like the ImageManager idea. Basically, ImageManager will load images from an imageLibrary object, and then

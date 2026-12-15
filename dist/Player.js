@@ -15,9 +15,10 @@ export class Player {
     // maxJump: number;
     // falling: boolean;
     // Jump settings
+    isJumping = false;
     jumpForce = -1000;
     canJump = true;
-    maxJumps = 1; // Default 1. Wall jump and grounded jump use that 1. Double jump will make it 2
+    maxJumps = 2; // Default 1. Wall jump and grounded jump use that 1. Double jump will make it 2
     jumpsUsed = 0;
     finishJumpVelocityThreshold = -30;
     constructor(config) {
@@ -50,20 +51,26 @@ export class Player {
         else {
             this.motor.setVelocityX(0);
         }
-        if (keys.press('up') && this.canJump) {
+        if (keys.press('up') && this.canJump && !this.isJumping) {
+            this.jumpsUsed++;
             this.motor.setVelocityY(this.jumpForce);
+            this.isJumping = true;
         }
         // Variable jump height
         if (keys.release('up')) {
+            this.isJumping = false;
             if (vel.y < this.finishJumpVelocityThreshold)
                 this.motor.setVelocityY(-vel.y / 3);
         }
     }
     attack() { }
     update() {
-        // For now, player can jump if grounded and has an available jump.
-        // Eventually might add things like coyote time, jump buffer, etc.
-        this.canJump = this.motor.grounded && this.jumpsUsed < this.maxJumps;
+        // For now, player can jump if it has an available jump.
+        // Eventually might add things like coyote time, jump buffer, etc
+        this.canJump = this.jumpsUsed < this.maxJumps;
+        if (this.motor.grounded)
+            this.jumpsUsed = 0;
+        //console.log(this.canJump);
         this.move();
         this.motor.update();
     }
